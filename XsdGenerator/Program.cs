@@ -1,7 +1,31 @@
 ﻿using XsdGenerator.Validation;
 using XsdGenerator.Validators;
+using System.CommandLine;
 
-string filePath = args[0];
+string filePath = string.Empty;
+
+#region Command line arguments parsing
+
+RootCommand rootCommand = new RootCommand("XSD Generator");
+
+var fileOption = new Option<string>("--file", "-f")
+{
+	Description = "Path to the XML file to be converted to XSD.",
+	Required = true
+};
+
+rootCommand.Options.Add(fileOption);
+
+rootCommand.SetAction(parseResult =>
+{
+	filePath = parseResult.GetValue(fileOption)!;
+});
+
+rootCommand.Parse(args).Invoke();
+
+#endregion Command line arguments parsing
+
+#region Validation
 
 var validationResult = FileValidator.Validate(filePath);
 
@@ -26,5 +50,7 @@ switch (validationResult.ValidationStatus)
 		Console.WriteLine($"Error: {validationResult.Message}");
 		return;
 }
+
+#endregion Validation
 
 // TODO: Begin generating XSD file here
