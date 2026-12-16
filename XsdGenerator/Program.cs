@@ -1,6 +1,7 @@
 ﻿using XsdGenerator.Validation;
 using XsdGenerator.Validators;
 using System.CommandLine;
+using XsdGenerator.XmlProcesing;
 
 string filePath = string.Empty;
 
@@ -53,4 +54,11 @@ switch (validationResult.ValidationStatus)
 
 #endregion Validation
 
-// TODO: Begin generating XSD file here
+#region Preocessing
+
+var xmlProcessor = new XmlProcessor(filePath);
+var processingSuccess = xmlProcessor.Process();
+
+Console.WriteLine(processingSuccess ? "XML processing completed successfully." : "XML processing failed.");
+
+#endregion Preocessing
