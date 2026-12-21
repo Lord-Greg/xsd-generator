@@ -1,0 +1,8 @@
+{
+  "profiles": {
+    "XsdGenerator": {
+      "commandName": "Project",
+      "commandLineArgs": "-f \"./Resources/books.xml\""
+    }
+  }
+}
