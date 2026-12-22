@@ -8,8 +8,6 @@ namespace XsdGenerator.XmlProcesing
 	{
 		public string FilePath { get; }
 
-		private XsdNodeBuilder _rootNodeBuilder { get; set; }
-
 		public XmlProcessor(string filePath)
 		{
 			FilePath = filePath;
@@ -24,7 +22,7 @@ namespace XsdGenerator.XmlProcesing
 			};
 
 			using var xmlReader = XmlReader.Create(FilePath, xmlReaderSettings);
-			_rootNodeBuilder = new XsdNodeBuilder("root"); // Placeholder root node, will be replaced with the actual root element of the XML document.
+			var _rootNodeBuilder = new XsdNodeBuilder("root"); // Placeholder root node, will be replaced with the actual root element of the XML document.
 
 			do
 			{
