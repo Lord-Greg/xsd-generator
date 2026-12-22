@@ -11,4 +11,10 @@
     <PackageReference Include="System.CommandLine" Version="3.0.1" />
   </ItemGroup>
 
+  <ItemGroup>
+    <None Update="Resources\books.xml">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
 </Project>
