@@ -5,9 +5,10 @@ namespace XsdGenerator.Xsd
 	internal sealed class XsdNodeBuilder
 	{
 		private readonly string _name;
-		private readonly Dictionary<string, string> _attributes = new();
-		private readonly List<XsdNode> _children = new();
+		private readonly Dictionary<string, string> _attributes = new Dictionary<string, string>();
+		private readonly List<XsdNode> _children = new List<XsdNode>();
 		private string? _value;
+		private readonly XsdTypeFactory _typeFactory = new XsdTypeFactory();
 
 		public XsdNodeBuilder(string name)
 		{
@@ -38,14 +39,14 @@ namespace XsdGenerator.Xsd
 
 		public XsdNode Build()
 		{
-			var node = new XsdNode(_name, _value);
+			var type = _typeFactory.CreateXsdType(_name, _value, _children);
+			var node = new XsdNode(_name, type);
 
 			foreach (var attribute in _attributes)
 			{
 				node.Attributes.Add(attribute.Key, attribute.Value);
 			}
 
-			node.Children.AddRange(_children);
 			return node;
 		}
 	}

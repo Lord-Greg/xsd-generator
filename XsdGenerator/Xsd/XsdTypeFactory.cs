@@ -1,14 +1,15 @@
 ﻿using XsdGenerator.Xsd.Enums;
 using XsdGenerator.Xsd.Interfaces;
+using XsdGenerator.Xsd.Models;
 using XsdGenerator.Xsd.Models.XsdTypes;
 
 namespace XsdGenerator.Xsd
 {
 	internal class XsdTypeFactory
 	{
-		public IXsdType CreateXsdType(string nodeName, string nodeValue)
+		public IXsdType CreateXsdType(string nodeName, string? nodeValue, IEnumerable<XsdNode>? childElements = null)
 		{
-			var type = DetermineXsdType(nodeValue);
+			var type = DetermineXsdType(nodeValue, childElements);
 
 			switch (type)
 			{
@@ -29,18 +30,26 @@ namespace XsdGenerator.Xsd
 				case XsdType.Boolean:
 					return new XsdBooleanType(nodeName, nodeValue);
 				case XsdType.Complex:
-					return new XsdComplexType(nodeName, nodeValue, new List<IXsdType>());
+					return new XsdComplexType(nodeName, nodeValue, childElements);
 				default:
 					throw new ArgumentException($"Unsupported XSD type: {type}");
 			}
 		}
 
-		private XsdType DetermineXsdType(string nodeValue)
+		private XsdType DetermineXsdType(string? nodeValue, IEnumerable<XsdNode>? childElements = null)
 		{
 			// TODO: Implement as strategy?
 
 			// TODO: Implement advanced and efficient logic to determine each type.
-			if (nodeValue.Length > 11) // Max length of a 32-bit integer is 10 digits, plus one for negative sign.
+			if (childElements != null && childElements.Any())
+			{
+				return XsdType.Complex;
+			}
+			else if (string.IsNullOrWhiteSpace(nodeValue))
+			{
+				return XsdType.Undetermined;
+			}
+			else if (nodeValue.Length > 11) // Max length of a 32-bit integer is 10 digits, plus one for negative sign.
 			{
 				return XsdType.String;
 			}
