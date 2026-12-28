@@ -11,8 +11,9 @@
 		Date = 30,
 		Time = 40,
 		Decimal = 50,
-		Integer = 60,
-		Boolean = 70,
+		Long = 60,
+		Integer = 70,
+		Boolean = 80,
 		Complex = 100
 	}
 }

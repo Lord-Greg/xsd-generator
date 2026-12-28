@@ -1,4 +1,7 @@
-﻿using XsdGenerator.Xsd.Enums;
+﻿using System.Globalization;
+using System.Xml;
+using XsdGenerator.Configuration;
+using XsdGenerator.Xsd.Enums;
 using XsdGenerator.Xsd.Interfaces;
 using XsdGenerator.Xsd.Models;
 using XsdGenerator.Xsd.Models.XsdTypes;
@@ -7,6 +10,11 @@ namespace XsdGenerator.Xsd
 {
 	internal class XsdTypeFactory
 	{
+		private static readonly string[] _dateTimeFormats = [.. AppSettings.DataFormat.DateTimeFormats];
+		private static readonly string[] _dateFormat = [.. AppSettings.DataFormat.DateFormat];
+		private static readonly string[] _timeFormat = [.. AppSettings.DataFormat.TimeFormat];
+
+
 		public IXsdType CreateXsdType(string nodeName, string? nodeValue, IEnumerable<XsdNode>? childElements = null)
 		{
 			var type = DetermineXsdType(nodeValue, childElements);
@@ -40,7 +48,7 @@ namespace XsdGenerator.Xsd
 		{
 			// TODO: Implement as strategy?
 
-			// TODO: Implement advanced and efficient logic to determine each type.
+			// TODO: Refactor
 			if (childElements != null && childElements.Any())
 			{
 				return XsdType.Complex;
@@ -49,14 +57,79 @@ namespace XsdGenerator.Xsd
 			{
 				return XsdType.Undetermined;
 			}
-			else if (nodeValue.Length > 11) // Max length of a 32-bit integer is 10 digits, plus one for negative sign.
+			else if (nodeValue.Length > AppSettings.DataPrecision.MaxNonStringValueLength)
 			{
 				return XsdType.String;
 			}
-			else
+			else if(IsBoolean(nodeValue))
+			{
+				return XsdType.Boolean;
+			}
+			else if (IsDecimal(nodeValue))
+			{
+				return XsdType.Decimal;
+			}
+			else if (IsInteger(nodeValue))
 			{
 				return XsdType.Integer;
 			}
+			else if (IsLong(nodeValue))
+			{
+				return XsdType.Long;
+			}
+			else if (IsDateTime(nodeValue))
+			{
+				return XsdType.DateTime;
+			}
+			else if(IsDate(nodeValue))
+			{
+				return XsdType.Date;
+			}
+			else if(IsTime(nodeValue))
+			{
+				return XsdType.Time;
+			}
+			else
+			{
+				return XsdType.String;
+			}
+		}
+
+		// TODO: Support edge cases, eg "INF", "NaN", etc.
+		private bool IsBoolean(string nodeValue)
+		{
+			return nodeValue.Length <= AppSettings.DataPrecision.BooleanMaxLength && (nodeValue == "true" || nodeValue == "false" || nodeValue == "1" || nodeValue == "0");
+		}
+		private bool IsDecimal(string nodeValue)
+		{
+			return nodeValue.Length <= AppSettings.DataPrecision.DecimalMaxLength && nodeValue.Contains('.') && decimal.TryParse(nodeValue, NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out _);
+		}
+
+		private bool IsInteger(string nodeValue)
+		{
+			return nodeValue.Length <= AppSettings.DataPrecision.IntegerMaxLength && int.TryParse(nodeValue, out _);
+		}
+		private bool IsLong(string nodeValue)
+		{
+			return nodeValue.Length <= AppSettings.DataPrecision.LongMaxLength && long.TryParse(nodeValue, out _);
+		}
+		private bool IsDateTime(string nodeValue)
+		{
+			return nodeValue.Length >= AppSettings.DataPrecision.DateTimeMinLength && nodeValue.Length <= AppSettings.DataPrecision.DateTimeMaxLength 
+				&& nodeValue.Contains('T')
+				&& DateTime.TryParseExact(nodeValue, _dateTimeFormats, DateTimeFormatInfo.InvariantInfo, DateTimeStyles.None, out _);
+		}
+		private bool IsDate(string nodeValue)
+		{
+			return nodeValue.Length >= AppSettings.DataPrecision.DateFormatMinLength && nodeValue.Length <= AppSettings.DataPrecision.DateFormatMaxLength
+				&& nodeValue.Contains('-')
+				&& DateTime.TryParseExact(nodeValue, _dateFormat, DateTimeFormatInfo.InvariantInfo, DateTimeStyles.None, out _);
+		}
+		private bool IsTime(string nodeValue)
+		{
+			return nodeValue.Length >= AppSettings.DataPrecision.TimeFormatMinLength && nodeValue.Length <= AppSettings.DataPrecision.TimeFormatMaxLength
+				&& nodeValue.Contains(':')
+				&& DateTime.TryParseExact(nodeValue, _timeFormat, DateTimeFormatInfo.InvariantInfo, DateTimeStyles.None, out _);
 		}
 	}
 }
