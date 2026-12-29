@@ -1,7 +1,7 @@
 ﻿using System.Globalization;
-using System.Xml;
 using XsdGenerator.Configuration;
 using XsdGenerator.Xsd.Enums;
+using XsdGenerator.Xsd.Helpers;
 using XsdGenerator.Xsd.Interfaces;
 using XsdGenerator.Xsd.Models;
 using XsdGenerator.Xsd.Models.XsdTypes;
@@ -13,7 +13,7 @@ namespace XsdGenerator.Xsd
 		private static readonly string[] _dateTimeFormats = [.. AppSettings.DataFormat.DateTimeFormats];
 		private static readonly string[] _dateFormat = [.. AppSettings.DataFormat.DateFormat];
 		private static readonly string[] _timeFormat = [.. AppSettings.DataFormat.TimeFormat];
-
+		private readonly StringHelper _stringHelper = new StringHelper();
 
 		public IXsdType CreateXsdType(string nodeName, string? nodeValue, IEnumerable<XsdNode>? childElements = null)
 		{
@@ -57,7 +57,7 @@ namespace XsdGenerator.Xsd
 			{
 				return XsdType.Undetermined;
 			}
-			else if (nodeValue.Length > AppSettings.DataPrecision.MaxNonStringValueLength)
+			else if (_stringHelper.IsDefinitelyString(nodeValue))
 			{
 				return XsdType.String;
 			}

@@ -47,5 +47,17 @@ namespace XsdGenerator.Configuration
 				BooleanMaxLength, IntegerMaxLength, LongMaxLength, DecimalMaxLength, DateTimeMaxLength, DateFormatMaxLength, TimeFormatMaxLength
 			}.Max();
 		}
+
+		public static class Performance
+		{
+			/// <summary>
+			/// Minimum frequency of usage of a character in configured language's texts. Values with lower usage frequency will be ignored in string checking logic.
+			/// </summary>
+			public const decimal MinCharacterUsageFrequencyInStringChecking = 0.01m;
+			/// <summary>
+			/// Maximum number of characters, which will be checked in string checking logic. If a string has more characters than this limit, only first N characters will be checked.
+			/// </summary>
+			public const int MaxCharactersToCheckInStringChecking = 10;
+		}
 	}
 }
