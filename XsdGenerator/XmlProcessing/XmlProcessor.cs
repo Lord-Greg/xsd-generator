@@ -32,6 +32,14 @@ namespace XsdGenerator.XmlProcesing
 
 			XsdNode rootNode = _rootNodeBuilder.Build();
 
+			// Valid XML document should always have exact one root element, but in practise, we often have different structure.
+			// In a case of that, we must add (leave) artificial root node, for XSD's sake.
+			if(rootNode.Name == "root" && rootNode.Children?.Count == 1)
+			{
+				// Remove the artificial root node and use the actual root element of the XML document.
+				rootNode = rootNode.Children[0];
+			}
+
 			// Some simple returning value, for now
 			return true;
 		}
