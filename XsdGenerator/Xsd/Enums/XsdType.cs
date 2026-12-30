@@ -14,6 +14,7 @@
 		Long = 60,
 		Integer = 70,
 		Boolean = 80,
-		Complex = 100
+		Complex = 100,
+		Custom = 200
 	}
 }
