@@ -9,7 +9,7 @@ namespace XsdGenerator.Xsd.Models
 		public string Name { get; }
 		public IXsdType Type { get; }
 		// TODO: More advanced structure for Attributes (datatype, nullable, etc)
-		public Dictionary<string, string> Attributes { get; } = new Dictionary<string, string>();
+		public Dictionary<string, IXsdType> Attributes { get; } = new Dictionary<string, IXsdType>();
 		public List<XsdNode>? Children => (Type as XsdComplexType)?.ChildElements;
 
 		public XsdNode(string name, IXsdType type)

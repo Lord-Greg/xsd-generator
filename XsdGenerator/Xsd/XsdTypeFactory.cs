@@ -46,9 +46,6 @@ namespace XsdGenerator.Xsd
 
 		private XsdType DetermineXsdType(string? nodeValue, IEnumerable<XsdNode>? childElements = null)
 		{
-			// TODO: Implement as strategy?
-
-			// TODO: Refactor
 			if (childElements != null && childElements.Any())
 			{
 				return XsdType.Complex;

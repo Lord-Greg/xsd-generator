@@ -44,7 +44,7 @@ namespace XsdGenerator.Xsd
 
 			foreach (var attribute in _attributes)
 			{
-				node.Attributes.Add(attribute.Key, attribute.Value);
+				node.Attributes.Add(attribute.Key, _typeFactory.CreateXsdType(attribute.Key, attribute.Value));
 			}
 
 			return node;
